@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RichContent from "../components/RichContent.astro";
+import { getStaticPage } from "../lib/content";
+
+const page = await getStaticPage("impressum");
+---
+
+<BaseLayout title="Impressum — Eisenbricht Archive" description="Impressum – Verein Eisenbricht.">
+  <section class="page-header">
+    <div class="container">
+      <div class="reading-container">
+        <h1 class="page-title">Impressum</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="article-body">
+    <div class="container">
+      <div class="reading-container">
+        <RichContent blocks={page.blocks} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AudioPlayerList from "../components/AudioPlayerList.astro";
+import { getAudioPage } from "../lib/content";
+
+const audioPage = await getAudioPage("fuck-death-wait-audio");
+---
+
+<BaseLayout
+  title="‘ f u c k, d e a t h – wait ‘ (Audio) — Eisenbricht"
+  description="Audio file by Maria Arzt (at ZOB Bremen, 07.02.2023) — Eisenbricht."
+>
+  <section class="page-header">
+    <div class="container">
+      <div class="reading-container">
+        <h1 class="page-title" style="text-transform:none;">{audioPage.title}</h1>
+        <p class="page-subtitle">{audioPage.subtitle}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" style="padding-top:1.5rem; padding-bottom:4rem;">
+    <div class="reading-container">
+      <AudioPlayerList tracks={audioPage.tracks} />
+
+      {audioPage.relatedPostSlug && (
+        <a href={`/post/${audioPage.relatedPostSlug}`} class="back-link">← back to essay</a>
+      )}
+    </div>
+  </section>
+</BaseLayout>

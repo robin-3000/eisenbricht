@@ -1,0 +1,42 @@
+---
+import type { ArchiveEntry } from "../lib/content";
+
+interface Props {
+  entries: ArchiveEntry[];
+  initialFilter?: "all" | "waiting" | "texts" | "exhibitions";
+  showExhibitionsTab?: boolean;
+}
+
+const { entries, initialFilter = "all" } = Astro.props;
+const visibleEntries =
+  initialFilter === "all" ? entries : entries.filter((e) => e.group === initialFilter);
+---
+
+<div class="post-grid">
+  {
+    visibleEntries.map((item) => (
+      <article class="post-card">
+        <a href={item.href}>
+          <div class="post-card-media">
+            {item.image ? (
+              <img src={item.image} alt={item.title} loading="lazy" />
+            ) : (
+              <div class="post-card-placeholder">
+                <img src="/brand/logo-e.png" alt="" />
+              </div>
+            )}
+          </div>
+
+          {item.metaExtra && (
+            <div class="post-meta-row">
+              <span>{item.metaExtra}</span>
+            </div>
+          )}
+
+          <h2 class="post-card-title">{item.title}</h2>
+          {item.subtitle && <p class="post-card-excerpt">{item.subtitle}</p>}
+        </a>
+      </article>
+    ))
+  }
+</div>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AudioPlayerList from "../components/AudioPlayerList.astro";
+import { getAudioPage } from "../lib/content";
+
+const audioPage = await getAudioPage("qr-audioguide-einzel-nach-weise");
+---
+
+<BaseLayout
+  title="Audioguide: Einzel nach Weise — Eisenbricht"
+  description="QR audioguide for the exhibition Einzel nach Weise at SOSO Space Bern (August 2021)."
+>
+  <section class="page-header">
+    <div class="container">
+      <div class="reading-container">
+        <h1 class="page-title">{audioPage.title}</h1>
+        <p class="page-subtitle">
+          QR audioguide for the exhibition at SOSO Space Bern (28–29 August 2021).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" style="padding-top:1rem; padding-bottom:4rem;">
+    <div class="reading-container">
+      <AudioPlayerList tracks={audioPage.tracks} />
+
+      <div style="display:flex; flex-wrap:wrap; gap:1.5rem;">
+        {audioPage.relatedEventSlug && (
+          <a href={`/${audioPage.relatedEventSlug}`} class="back-link">exhibition info →</a>
+        )}
+        {audioPage.relatedPostSlug && (
+          <a href={`/post/${audioPage.relatedPostSlug}`} class="back-link">related text →</a>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

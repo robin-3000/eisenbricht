@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArchiveExplorer from "../components/ArchiveExplorer.astro";
+import { getArchiveEntries } from "../lib/content";
+
+const entries = (await getArchiveEntries()).filter((e) => e.group !== "exhibitions");
+---
+
+<BaseLayout title="Essays — Eisenbricht">
+  <section class="page-header">
+    <div class="container">
+      <h1 class="page-title">Essays &amp; Contributions</h1>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <ArchiveExplorer entries={entries} initialFilter="all" showExhibitionsTab={false} />
+    </div>
+  </section>
+</BaseLayout>

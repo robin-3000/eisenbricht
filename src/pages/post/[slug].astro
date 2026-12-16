@@ -1,0 +1,102 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RichContent from "../../components/RichContent.astro";
+import { getAllPosts, type PostItem } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const visible = posts.filter((p) => p.slug !== "layers-warstwy_de");
+  return posts.map((post) => {
+    const idx = visible.findIndex((p) => p.slug === post.slug);
+    return {
+      params: { slug: post.slug },
+      props: {
+        post,
+        prevPost: idx >= 0 && idx < visible.length - 1 ? visible[idx + 1] : null,
+        nextPost: idx > 0 ? visible[idx - 1] : null,
+      },
+    };
+  });
+}
+
+interface Props {
+  post: PostItem;
+  prevPost: PostItem | null;
+  nextPost: PostItem | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+---
+
+<BaseLayout
+  title={`${post.title} — Eisenbricht`}
+  description={post.excerpt || post.title}
+  ogImage={post.coverImage || "/brand/og-eisenbricht.jpg"}
+>
+  <article>
+    <header class="article-header">
+      <div class="container">
+        <div class="reading-container">
+          <div class="article-meta">
+            <span>{post.readingTime} min read</span>
+          </div>
+          <h1 class="article-title">{post.title}</h1>
+
+          {
+            post.slug === "layers-warstwy" && (
+              <div class="lang-switch-bar">
+                <span>Language:</span>
+                <strong>English</strong>
+                <span>/</span>
+                <a href="/post/layers-warstwy_de">Deutsch</a>
+              </div>
+            )
+          }
+          {
+            post.slug === "layers-warstwy_de" && (
+              <div class="lang-switch-bar">
+                <span>Language:</span>
+                <a href="/post/layers-warstwy">English</a>
+                <span>/</span>
+                <strong>Deutsch</strong>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="article-body">
+      <div class="container">
+        <div class="reading-container">
+          <RichContent blocks={post.blocks} />
+
+          <div style="margin-top:2.5rem;">
+            <a href="/berichte" class="back-link">← back to <em>berichte</em></a>
+          </div>
+
+          {
+            (nextPost || prevPost) && (
+              <nav class="article-nav" aria-label="Adjacent entries">
+                {nextPost ? (
+                  <a class="article-nav-card" href={`/post/${nextPost.slug}`}>
+                    <span class="article-nav-label">← previous</span>
+                    <span class="article-nav-title">{nextPost.title}</span>
+                  </a>
+                ) : (
+                  <div />
+                )}
+                {prevPost && (
+                  <a class="article-nav-card" href={`/post/${prevPost.slug}`} style="text-align:right;">
+                    <span class="article-nav-label">next →</span>
+                    <span class="article-nav-title">{prevPost.title}</span>
+                  </a>
+                )}
+              </nav>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

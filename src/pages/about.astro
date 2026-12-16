@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RichContent from "../components/RichContent.astro";
+import localData from "../data/site-data.json";
+import { getStaticPage, type ContentBlock } from "../lib/content";
+
+const page = await getStaticPage("about");
+
+// If Sanity still holds the unedited pre-archive Wix About text, use the cleaned archival copy
+const isUneditedWixCopy = page.blocks.some((b) =>
+  /is evolving into a transdisciplinary e-magazine/i.test(b.text || "")
+);
+
+const sourceBlocks = isUneditedWixCopy
+  ? (localData.pages.about.blocks as ContentBlock[])
+  : page.blocks;
+
+// Safeguard: strip legacy banking/PayPal/QR/newsletter blocks even if present in Sanity
+const EXCLUDED_PATTERNS = [
+  /IBAN:/i,
+  /BIC:/i,
+  /Zürcher Kantonalbank/i,
+  /PayPal:/i,
+  /paypal\.me/i,
+  /constantly dependent on financial support/i,
+  /^To:\s*Eisenbricht/i,
+  /^8032 Zürich$/i,
+  /^SWITZERLAND$/i,
+  /^Many thanks!$/i,
+  /Subscribe to our newsletter/i,
+  /^E-mail address$/i,
+  /^Worked, thanks!$/i,
+  /^\.\s*\.\s*\.$/,
+];
+
+const cleanBlocks: ContentBlock[] = sourceBlocks.filter((b) => {
+  if (b.type === "image") return false;
+  const text = (b.text || "").trim();
+  return !EXCLUDED_PATTERNS.some((re) => re.test(text));
+});
+---
+
+<BaseLayout
+  title="About — Eisenbricht"
+  description="About Eisenbricht — artist-run platform, exhibitions, and transdisciplinary e-magazine."
+>
+  <section class="page-header">
+    <div class="container">
+      <div class="reading-container">
+        <h1 class="page-title">About</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="article-body">
+    <div class="container">
+      <div class="reading-container">
+        <RichContent blocks={cleanBlocks} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getAllEvents } from "../lib/content";
+
+const events = await getAllEvents();
+---
+
+<BaseLayout
+  title="Events — Eisenbricht"
+  description="Exhibitions, performances, and talks realized by Eisenbricht in Zurich, Bern, and Biel/Bienne."
+>
+  <section class="page-header">
+    <div class="container">
+      <h1 class="page-title">Events</h1>
+      <p class="page-subtitle">
+        Exhibitions, readings, performances, and talks realized in Zurich, Bern, and Biel/Bienne (2021–2022).
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="events-list">
+        {
+          events.map((ev) => (
+            <a class="event-row" href={`/${ev.slug}`}>
+              <div class="event-thumb">
+                {ev.posterImage ? (
+                  <img src={ev.posterImage} alt={ev.title} loading="lazy" />
+                ) : (
+                  <div class="post-card-placeholder">
+                    <img src="/brand/logo-e.png" alt="" />
+                  </div>
+                )}
+              </div>
+              <div>
+                <div class="event-row-date">
+                  {ev.dateLabel} {ev.location ? `· ${ev.location}` : ""}
+                </div>
+                <h2 class="event-row-title">{ev.title}</h2>
+                {ev.subtitle && <p class="event-row-sub">{ev.subtitle}</p>}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

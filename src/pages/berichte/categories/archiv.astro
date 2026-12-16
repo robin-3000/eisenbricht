@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ArchiveExplorer from "../../../components/ArchiveExplorer.astro";
+import { getArchiveEntries } from "../../../lib/content";
+
+const entries = (await getArchiveEntries()).filter((e) => e.group !== "exhibitions");
+---
+
+<BaseLayout
+  title="Berichte — Eisenbricht"
+  description="Archived documentations, publications, performances, and texts from Eisenbricht (2021–2024)."
+>
+  <section class="page-header">
+    <div class="container">
+      <h1 class="page-title">Berichte</h1>
+      <p class="page-subtitle">
+        Documentations, readings, publications, and multimedia contributions from Eisenbricht projects.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <ArchiveExplorer entries={entries} initialFilter="texts" showExhibitionsTab={false} />
+    </div>
+  </section>
+</BaseLayout>

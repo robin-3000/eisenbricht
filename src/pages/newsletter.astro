@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getSiteSettings } from "../lib/content";
+
+const settings = await getSiteSettings();
+---
+
+<BaseLayout title="Newsletter — Eisenbricht" description="Eisenbricht newsletter (discontinued).">
+  <section class="page-header">
+    <div class="container">
+      <div class="reading-container">
+        <h1 class="page-title">Newsletter</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="article-body">
+    <div class="container">
+      <div class="reading-container">
+        <div class="prose">
+          <p style="color:var(--ink-muted); margin-top:0;">
+            The Eisenbricht newsletter is no longer active. For inquiries, reach us at{" "}
+            <a href={`mailto:${settings.email}`}>{settings.email}</a>.
+          </p>
+        </div>
+        <div style="margin-top:2rem;">
+          <a href="/berichte" class="back-link">← <em>berichte</em></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

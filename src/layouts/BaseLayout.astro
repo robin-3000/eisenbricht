@@ -1,0 +1,159 @@
+---
+import "../styles/global.css";
+import { getSiteSettings } from "../lib/content";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const settings = await getSiteSettings();
+const {
+  title = "Eisenbricht",
+  description = "Eisenbricht — Transdisciplinary E-Magazine for Art & Science | Artist-Run | Collaboration (2021–2024).",
+  ogImage = "/brand/og-eisenbricht.jpg",
+} = Astro.props;
+
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isBerichte =
+  pathname === "/berichte" ||
+  pathname.startsWith("/berichte/") ||
+  pathname.startsWith("/post/") ||
+  pathname === "/retrospektiven" ||
+  pathname === "/dokumentationen-multimedia" ||
+  pathname === "/essays" ||
+  pathname === "/literatur";
+const isEvents =
+  pathname === "/events" ||
+  [
+    "/displays-of-affection2",
+    "/kunstundkreide",
+    "/displays-of-affection",
+    "/einzel-nach-weise",
+    "/before-your-very-own-eyes",
+    "/play-me-on-standby",
+    "/ist-das-hier-vorort",
+  ].includes(pathname);
+
+const canonical = new URL(Astro.url.pathname, Astro.site || "https://www.eisenbricht.com").toString();
+const fullOgImage = ogImage.startsWith("http")
+  ? ogImage
+  : new URL(ogImage, Astro.site || "https://www.eisenbricht.com").toString();
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png?v=3" type="image/png" sizes="192x192" />
+    <link rel="shortcut icon" href="/favicon-32.png?v=3" type="image/png" />
+    <link rel="apple-touch-icon" href="/favicon-180.png?v=3" sizes="180x180" />
+    <link rel="alternate" type="application/rss+xml" title="Eisenbricht RSS" href="/blog-feed.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={settings.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={fullOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-mark" href="/" aria-label="Eisenbricht Home">
+          <img src="/brand/logo-e.png" alt="Eisenbricht Logo" width="30" height="36" />
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="/berichte" class:list={["nav-link", { "is-active": isBerichte }]}>berichte</a>
+          <a href="/events" class:list={["nav-link", { "is-active": isEvents }]}>events</a>
+          <a href="/about" class:list={["nav-link", { "is-active": pathname === "/about" }]}>about</a>
+        </nav>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          data-menu-toggle
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-drawer" data-mobile-drawer>
+        <ul class="mobile-drawer-list">
+          <li><a href="/berichte">berichte</a></li>
+          <li><a href="/events">events</a></li>
+          <li><a href="/about">about</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>Eisenbricht · 2021–2024</div>
+        <div class="footer-links">
+          <a href={settings.instagram} target="_blank" rel="noopener noreferrer">instagram</a>
+          <a href={settings.facebook} target="_blank" rel="noopener noreferrer">facebook</a>
+          <a href="/impressum">impressum</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Image viewer">
+      <button class="lightbox-close" type="button" aria-label="Close" data-lightbox-close>×</button>
+      <img src="" alt="" data-lightbox-img />
+    </div>
+
+    <script>
+      const toggle = document.querySelector("[data-menu-toggle]");
+      const drawer = document.querySelector("[data-mobile-drawer]");
+      if (toggle && drawer) {
+        toggle.addEventListener("click", () => {
+          const open = drawer.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+      }
+
+      const lightbox = document.querySelector("[data-lightbox]");
+      const lightboxImg = document.querySelector("[data-lightbox-img]");
+      const lightboxClose = document.querySelector("[data-lightbox-close]");
+
+      function closeLightbox() {
+        lightbox?.classList.remove("is-open");
+      }
+
+      document.querySelectorAll("[data-zoomable]").forEach((img) => {
+        img.addEventListener("click", () => {
+          if (!(img instanceof HTMLImageElement) || !(lightboxImg instanceof HTMLImageElement)) return;
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox?.classList.add("is-open");
+        });
+      });
+
+      lightbox?.addEventListener("click", (e) => {
+        if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
+      });
+    </script>
+  </body>
+</html>

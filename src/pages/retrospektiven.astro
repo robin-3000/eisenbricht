@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArchiveExplorer from "../components/ArchiveExplorer.astro";
+import { getArchiveEntries } from "../lib/content";
+
+const entries = (await getArchiveEntries()).filter((e) => e.group !== "exhibitions");
+---
+
+<BaseLayout
+  title="Waiting — Eisenbricht"
+  description="Contributions from the thematic issue Waiting."
+>
+  <section class="page-header">
+    <div class="container">
+      <h1 class="page-title">Waiting</h1>
+      <p class="page-subtitle">
+        Essays, films, sound works, and photographic research exploring the experience of waiting.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <ArchiveExplorer entries={entries} initialFilter="waiting" showExhibitionsTab={false} />
+    </div>
+  </section>
+</BaseLayout>

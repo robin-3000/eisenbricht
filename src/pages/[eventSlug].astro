@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RichContent from "../components/RichContent.astro";
+import { getAllEvents, type EventItem } from "../lib/content";
+
+export async function getStaticPaths() {
+  const events = await getAllEvents();
+  return events.map((ev) => ({
+    params: { eventSlug: ev.slug },
+    props: { ev },
+  }));
+}
+
+interface Props {
+  ev: EventItem;
+}
+
+const { ev } = Astro.props;
+---
+
+<BaseLayout
+  title={`${ev.title} — Eisenbricht`}
+  description={`${ev.title}${ev.subtitle ? ` – ${ev.subtitle}` : ""} (${ev.dateLabel}, ${ev.location})`}
+  ogImage={ev.posterImage || "/brand/og-eisenbricht.jpg"}
+>
+  <section class="page-header">
+    <div class="container">
+      <div class="event-row-date">
+        {ev.dateLabel}{ev.location ? ` · ${ev.location}` : ""}
+      </div>
+      <h1 class="page-title">{ev.title}</h1>
+      {ev.subtitle && <p class="page-subtitle">{ev.subtitle}</p>}
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="event-detail-grid">
+      {
+        ev.posterImage && (
+          <div class="event-poster">
+            <img src={ev.posterImage} alt={ev.title} data-zoomable />
+          </div>
+        )
+      }
+      <div>
+        <RichContent blocks={ev.blocks} />
+
+        {
+          ev.slug === "einzel-nach-weise" && (
+            <div style="margin-top:2rem;">
+              <a href="/qr-audioguide-einzel-nach-weise" class="home-nav-link">
+                QR Audioguide (15 tracks) →
+              </a>
+            </div>
+          )
+        }
+
+        <div style="margin-top:2.25rem;">
+          <a href="/events" class="back-link">← all events</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,75 @@
+---
+import type { ContentBlock } from "../lib/content";
+
+interface Props {
+  blocks: ContentBlock[];
+}
+
+const { blocks } = Astro.props;
+---
+
+<div class="prose">
+  {
+    blocks.map((block) => {
+      if (block.type === "heading") {
+        if (block.level === 2) return <h2 set:html={block.html || block.text} />;
+        if (block.level === 3) return <h3 set:html={block.html || block.text} />;
+        return <h4 set:html={block.html || block.text} />;
+      }
+      if (block.type === "blockquote") {
+        return <blockquote set:html={block.html || block.text} />;
+      }
+      if (block.type === "paragraph") {
+        return <p set:html={block.html || block.text} />;
+      }
+      if (block.type === "image" && block.src) {
+        return (
+          <figure class="prose-figure">
+            <img src={block.src} alt={block.alt || ""} loading="lazy" data-zoomable />
+            {block.alt && !/\.(jpg|jpeg|png|webp|gif)$/i.test(block.alt) && (
+              <figcaption>{block.alt}</figcaption>
+            )}
+          </figure>
+        );
+      }
+      if (block.type === "video" && block.src) {
+        return (
+          <div class="prose-video">
+            <video controls preload="metadata" playsinline src={block.src}></video>
+          </div>
+        );
+      }
+      if (block.type === "embed") {
+        if (block.provider === "vimeo-pending") {
+          return (
+            <div class="prose-embed">
+              <div
+                class="embed-placeholder"
+                style={block.poster ? `background-image:url(${block.poster})` : undefined}
+              >
+                <div class="embed-placeholder-inner">
+                  Vimeo video embed pending (add Vimeo ID in Sanity Studio)
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (block.url) {
+          const isAudio = block.provider === "soundcloud" || block.provider === "bandcamp";
+          return (
+            <div class:list={["prose-embed", { "prose-embed--audio": isAudio }]}>
+              <iframe
+                src={block.url}
+                title={block.provider || "Embedded media"}
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowfullscreen
+              />
+            </div>
+          );
+        }
+      }
+      return null;
+    })
+  }
+</div>

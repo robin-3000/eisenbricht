@@ -1,0 +1,23 @@
+{
+  "name": "eisenbricht",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "sanity:import": "node scripts/import-to-sanity.mjs"
+  },
+  "dependencies": {
+    "@portabletext/to-html": "^2.0.15",
+    "@sanity/client": "^6.28.4",
+    "@sanity/image-url": "^1.1.0",
+    "astro": "^5.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.2"
+  }
+}

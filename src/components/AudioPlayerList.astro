@@ -1,0 +1,123 @@
+---
+import type { AudioTrack } from "../lib/content";
+
+interface Props {
+  tracks: AudioTrack[];
+}
+
+const { tracks } = Astro.props;
+---
+
+<div class="audio-stack" data-audio-list>
+  {
+    tracks.map((track, idx) => (
+      <div class="audio-track" data-audio-row>
+        <button
+          type="button"
+          class="audio-play-btn"
+          aria-label={`Abspielen: ${track.label}`}
+          data-audio-toggle
+        >
+          <svg data-icon-play width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+          <svg
+            data-icon-pause
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            style="display:none"
+          >
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </button>
+
+        <div class="audio-track-main">
+          <div class="audio-track-label">{track.label}</div>
+          <input
+            type="range"
+            class="audio-progress"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+            aria-label={`Position für ${track.label}`}
+            data-audio-seek
+          />
+          <audio preload={idx === 0 ? "metadata" : "none"} src={track.src} data-audio-el />
+        </div>
+
+        <div class="audio-time" data-audio-time>00:00 / --:--</div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  function fmtTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return "--:--";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  document.querySelectorAll("[data-audio-list]").forEach((list) => {
+    const rows = Array.from(list.querySelectorAll("[data-audio-row]"));
+    const allAudios: HTMLAudioElement[] = [];
+
+    rows.forEach((row) => {
+      const btn = row.querySelector("[data-audio-toggle]");
+      const playIcon = row.querySelector("[data-icon-play]");
+      const pauseIcon = row.querySelector("[data-icon-pause]");
+      const seekNode = row.querySelector("[data-audio-seek]");
+      const timeEl = row.querySelector("[data-audio-time]");
+      const audioNode = row.querySelector("[data-audio-el]");
+      if (!(audioNode instanceof HTMLAudioElement) || !(seekNode instanceof HTMLInputElement)) return;
+
+      const audioEl = audioNode;
+      const seekEl = seekNode;
+      allAudios.push(audioEl);
+
+      function syncUI() {
+        const playing = !audioEl.paused && !audioEl.ended;
+        row.classList.toggle("is-playing", playing);
+        if (playIcon instanceof SVGElement) playIcon.style.display = playing ? "none" : "block";
+        if (pauseIcon instanceof SVGElement) pauseIcon.style.display = playing ? "block" : "none";
+        if (timeEl) {
+          timeEl.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
+        }
+        if (audioEl.duration > 0) {
+          seekEl.value = String((audioEl.currentTime / audioEl.duration) * 100);
+        }
+      }
+
+      btn?.addEventListener("click", () => {
+        if (audioEl.paused) {
+          allAudios.forEach((other) => {
+            if (other !== audioEl && !other.paused) other.pause();
+          });
+          audioEl.play().catch(() => {});
+        } else {
+          audioEl.pause();
+        }
+      });
+
+      seekEl.addEventListener("input", () => {
+        if (audioEl.duration > 0) {
+          audioEl.currentTime = (Number(seekEl.value) / 100) * audioEl.duration;
+        }
+      });
+
+      audioEl.addEventListener("loadedmetadata", syncUI);
+      audioEl.addEventListener("timeupdate", syncUI);
+      audioEl.addEventListener("play", syncUI);
+      audioEl.addEventListener("pause", syncUI);
+      audioEl.addEventListener("ended", () => {
+        audioEl.currentTime = 0;
+        syncUI();
+      });
+    });
+  });
+</script>
