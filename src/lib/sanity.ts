@@ -1,7 +1,8 @@
 import { createClient, type SanityClient } from "@sanity/client";
 import imageUrlBuilder from "@sanity/image-url";
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID || "";
+// Public Sanity project ID (safe default fallback so Vercel builds always resolve Sanity CDN assets)
+const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID || "k6bx25q4";
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || "production";
 const apiVersion = import.meta.env.PUBLIC_SANITY_API_VERSION || "2025-01-01";
 
